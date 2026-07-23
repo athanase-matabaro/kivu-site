@@ -1,0 +1,193 @@
+/* KIVU design tokens. See website/DESIGN_NOTES.md.
+   Editorial minimalism, light-first with a fully designed dark variant.
+   Fonts self-hosted via @fontsource (no runtime CDN). */
+/* Latin subset only, since the site is English; skipping cyrillic/greek/vietnamese
+   subsets cuts the shipped font weight substantially. */
+@import "@fontsource/crimson-pro/latin-400.css";
+@import "@fontsource/crimson-pro/latin-600.css";
+@import "@fontsource/crimson-pro/latin-700.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+
+:root {
+  --font-display: "Crimson Pro", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --bg: #fdfdfc;
+  --surface: #ffffff;
+  --surface-2: #f6f7f9;
+  --text: #101828;
+  --text-muted: #475467;
+  --brand: #1e40af;
+  --brand-soft: #eaf0fe;
+  --accent: #1d4ed8;
+  --series-ours: #1d4ed8;
+  --series-baseline1: #b45309;
+  --series-baseline2: #64748b;
+  --good: #15803d;
+  --bad: #b91c1c;
+  --warn: #b45309;
+  --border: #e4e7ec;
+  --border-strong: #cfd4dc;
+  --ring: #1e40af;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --maxw: 72rem;
+  --measure: 68ch;
+  --dur-micro: 180ms;
+  --dur-section: 260ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c1222;
+  --surface: #131b2f;
+  --surface-2: #0f1728;
+  --text: #e6eaf2;
+  --text-muted: #98a2b8;
+  --brand: #93b4f8;
+  --brand-soft: #16213b;
+  --accent: #7fa8f5;
+  --series-ours: #7fa8f5;
+  --series-baseline1: #e5a44b;
+  --series-baseline2: #8b98ac;
+  --good: #6ee7a0;
+  --bad: #f49a9a;
+  --warn: #e5a44b;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ring: #93b4f8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0 0 0.4em;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 700;
+}
+h2 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--brand);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Layout primitives ---------- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.section {
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+.section + .section {
+  border-top: 1px solid var(--border);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin: 0 0 0.75rem;
+}
+
+.lede {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  max-width: var(--measure);
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--brand);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 8px 0;
+  z-index: 1000;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

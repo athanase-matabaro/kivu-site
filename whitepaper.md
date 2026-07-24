@@ -4,6 +4,8 @@
 
 **Author:** Athanase Matabaro, Independent Researcher, Kampala, Uganda
 **Version 2.0, July 2026**
+**DOI:** [10.5281/zenodo.21527759](https://doi.org/10.5281/zenodo.21527759)
+**Web:** [athanase-matabaro.github.io/kivu-site](https://athanase-matabaro.github.io/kivu-site/)
 **Status:** Results disclosure. The mechanism, estimator construction, solver design and source code are proprietary and are not described here. Verification and demonstrations are available under agreement (Section 9).
 
 ---
@@ -160,6 +162,7 @@ The full evidence corpus (source code, 17 work-package reports, raw JSON behind 
 
 Archive SHA-256: `be72bab9108eb09808a41cd504d4e197e35c49f84423728a683aae40e9c5cd8a`
 OpenTimestamps proof: `kivu-evidence-2026-07-22.tar.gz.ots`
+Results, figures and interactive visualisations: https://athanase-matabaro.github.io/kivu-site/
 
 Any party may verify, under agreement, that the sealed corpus reproduces every number above. Independent reproduction of the *protocol*, meaning the tasks, the statistics and the honest accounting, is encouraged. The mechanism is not needed to check the falsifiable content of these claims.
 
@@ -169,7 +172,9 @@ The distortion estimator, the allocation solvers, the controllers and their impl
 
 Demonstrations, technical due diligence, and partnership discussions, particularly GPU and engine validation:
 
-**Athanase Matabaro**, Kampala, Uganda, matabaro.n.athanase@gmail.com
+**Athanase Matabaro**, Kampala, Uganda
+matabaro.n.athanase@gmail.com
+https://athanase-matabaro.github.io/kivu-site/
 
 ---
 

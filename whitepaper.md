@@ -4,7 +4,7 @@
 
 **Author:** Athanase Matabaro, Independent Researcher, Kampala, Uganda
 **Version 2.0, July 2026**
-**DOI:** [10.5281/zenodo.21527759](https://doi.org/10.5281/zenodo.21527759)
+**DOI:** [10.5281/zenodo.21527757](https://doi.org/10.5281/zenodo.21527757)
 **Web:** [athanase-matabaro.github.io/kivu-site](https://athanase-matabaro.github.io/kivu-site/)
 **Status:** Results disclosure. The mechanism, estimator construction, solver design and source code are proprietary and are not described here. Verification and demonstrations are available under agreement (Section 9).
 

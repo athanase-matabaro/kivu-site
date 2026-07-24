@@ -42,6 +42,7 @@ const DOCS = join(ROOT, "docs");
 const GEN = join(ROOT, "src/generated/whitepaper.ts");
 const PUB_MD = join(ROOT, "public/whitepaper.md");
 const PUB_DIR = join(ROOT, "public");
+const CITATION = join(ROOT, "CITATION.cff");
 
 const die = (msg) => { console.error(`sync_whitepaper: ${msg}`); process.exit(1); };
 
@@ -152,9 +153,34 @@ export const seal = ${JSON.stringify(seal)} as {
 `;
 writeFileSync(GEN, out);
 
+// --- keep CITATION.cff's DOI derived from the document ----------------------
+// The citation file is otherwise hand-maintained, but the DOI must never be
+// typed in twice: a stale doi: line here would feed GitHub's citation export
+// and every "Cite this repository" consumer with a wrong identifier.
+let citationDoiState = "no CITATION.cff";
+if (existsSync(CITATION)) {
+  const before = readFileSync(CITATION, "utf8");
+  let after = before;
+  if (doi) {
+    after = /^doi:.*$/m.test(before)
+      ? before.replace(/^doi:.*$/m, `doi: ${doi}`)
+      : before.replace(/\n(#[^\n]*\n)*$/, `\ndoi: ${doi}\n$&`.replace(/\n$/, ""));
+    if (!/^doi:/m.test(after)) after = before.trimEnd() + `\ndoi: ${doi}\n`;
+  } else {
+    after = before.replace(/^doi:.*\n/m, "");
+  }
+  if (after !== before) {
+    writeFileSync(CITATION, after);
+    citationDoiState = doi ? `updated to ${doi}` : "removed (no DOI in document)";
+  } else {
+    citationDoiState = doi ? `already ${doi}` : "absent (no DOI in document)";
+  }
+}
+
 console.log(`sync_whitepaper: OK
   source        docs/${sourceName} (${publishedBytes} bytes)
   published md  public/whitepaper.md  sha256 ${publishedSha}
   archive seal  ${archiveSha}  (unchanged; read from document)
   proof file    ${otsName}
-  doi           ${doi ?? "null (reserved, not yet issued)"}`);
+  doi           ${doi ?? "null (reserved, not yet issued)"}
+  CITATION.cff  ${citationDoiState}`);

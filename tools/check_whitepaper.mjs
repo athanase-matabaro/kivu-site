@@ -19,6 +19,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { render } from "./render_markdown.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
@@ -73,6 +74,20 @@ if (!srcOts) fail(`could not read OpenTimestamps proof filename from docs/${sour
 if (meta.proofFile !== srcOts) fail(`whitepaperMeta.proofFile (${meta.proofFile}) != document (${srcOts})`);
 if (seal.otsName !== srcOts) fail(`seal.otsName (${seal.otsName}) != document (${srcOts})`);
 if (srcOts && !existsSync(join(PUB_DIR, srcOts))) fail(`proof file public/${srcOts} is missing`);
+
+// (4b) the rendered HTML and TOC still match a fresh render of the source, so a
+// prose edit in docs/ can never ship with a stale rendered body.
+{
+  const { html: freshHtml, toc: freshToc } = render(md);
+  const htmlM = gen.match(/export const whitepaperHtml = ("(?:[^"\\]|\\.)*");/);
+  const tocM = gen.match(/export const whitepaperToc = (\[[\s\S]*?\]) as \{[^}]*\}\[\];/);
+  if (!htmlM) fail("could not parse whitepaperHtml from generated file");
+  else if (JSON.parse(htmlM[1]) !== freshHtml)
+    fail(`whitepaperHtml is stale against docs/${sourceName} (run: node tools/sync_whitepaper.mjs)`);
+  if (!tocM) fail("could not parse whitepaperToc from generated file");
+  else if (JSON.stringify(JSON.parse(tocM[1])) !== JSON.stringify(freshToc))
+    fail(`whitepaperToc is stale against docs/${sourceName} (run: node tools/sync_whitepaper.mjs)`);
+}
 
 // (5) no forbidden codename survives in the derived files. The codename list is
 // base64-encoded so this committed script never spells the terms it guards.

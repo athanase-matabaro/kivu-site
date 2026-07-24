@@ -22,7 +22,7 @@ export default function Footer() {
           <NavLink to="/verification">Verification &amp; Contact</NavLink>
           {seal.email && <a href={`mailto:${seal.email}`}>{seal.email}</a>}
           <span className="footer-doi mono">
-            {seal.doi ? `DOI ${seal.doi}` : "DOI reserved, published shortly"}
+            {seal.doi ? `DOI: ${seal.doi}` : null}
           </span>
         </nav>
       </div>

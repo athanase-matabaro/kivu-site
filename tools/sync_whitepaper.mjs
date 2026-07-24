@@ -20,16 +20,13 @@
 //                                       COMPUTED here on every run, so it always
 //                                       matches the file the site serves.
 //
-// No markdown renderer ships with this repo (the original build script was
-// removed before publication). The rendered HTML carries a bespoke anchor-slug
-// scheme the site links against, so re-rendering with a fresh engine would
-// silently change anchors. The source markdown differs from the last render by
-// exactly one token — the evidence-archive filename — so this script carries
-// the cached HTML/TOC forward and applies that single substitution. Everything
-// that must track the source byte-for-byte (the published copy, both hashes,
-// the byte count, the archive name, contact, version) is re-derived from the
-// document on every run. check_whitepaper.mjs then fails the build if the
-// published copy and the source ever disagree.
+// Everything is re-derived from the document on every run: the published copy,
+// the rendered HTML and its table of contents, both hashes, the byte count, the
+// archive name, the DOI, contact and version. Nothing is cached, so a prose
+// edit in docs/ reaches the site rather than leaving the rendered body stale
+// behind the served markdown. The renderer lives in render_markdown.mjs and is
+// validated byte-for-byte against a previously committed render.
+// check_whitepaper.mjs then fails the build if any of it drifts.
 //
 // This script invents nothing. If a required value cannot be read from the
 // document, it throws rather than writing a placeholder.
@@ -38,6 +35,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, copyFileSync, rmS
 import { createHash } from "node:crypto";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { render } from "./render_markdown.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs");
@@ -73,13 +71,20 @@ const archiveSha = grab(/Archive SHA-256:\s*`([0-9a-f]{64})`/, "archive SHA-256"
 const otsName = grab(/OpenTimestamps proof:\s*`([^`]+\.ots)`/, "OpenTimestamps proof filename");
 const version = grab(/\*\*(Version[^*]+)\*\*/, "version");
 const email = grab(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/, "contact email");
-// Author: the bold name opening the contact line (the line that carries the
-// email). Anchored to that line so the version's bold text is never mistaken
-// for it.
-const author = grab(/^\*\*([^*\n]+?)\*\*,[^\n]*@/m, "author");
+// Author: from the canonical "**Author:**" header field, taking the name up to
+// the first comma (affiliation and city follow it). Falls back to the bold name
+// opening the contact block if the header field is ever dropped.
+const author = md.match(/^\*\*Author:\*\*\s*([^,\n]+)/m)
+  ? grab(/^\*\*Author:\*\*\s*([^,\n]+)/m, "author")
+  : grab(/^\*\*([A-Z][^*\n]+?)\*\*,/m, "author");
 // DOI is legitimately absent until Zenodo issues one. Absent → null (not a
 // placeholder). Only accept a real DOI shape; never invent one.
-const doiMatch = md.match(/\bDOI:\s*`?(10\.\d{4,9}\/[^\s`]+)`?/);
+// Tolerates every form the document may use on the DOI line: bare, in
+// backticks, bold-wrapped, or as a markdown link — e.g.
+//   DOI: 10.5281/zenodo.1234567
+//   **DOI:** `10.5281/zenodo.1234567`
+//   **DOI:** [10.5281/zenodo.1234567](https://doi.org/10.5281/zenodo.1234567)
+const doiMatch = md.match(/\bDOI\b[^\n]*?(10\.\d{4,9}\/[^\s\]`)<>]+)/i);
 const doi = doiMatch ? doiMatch[1] : null;
 
 // Refuse an archive name that still carries a protected codename. The codename
@@ -107,21 +112,14 @@ for (const f of readdirSync(PUB_DIR)) {
   }
 }
 
-// --- carry the rendered HTML/TOC forward, substituting the archive name ------
-if (!existsSync(GEN)) die(`${GEN} missing; the rendered HTML/TOC cannot be regenerated without a renderer`);
-const prev = readFileSync(GEN, "utf8");
-
-const htmlM = prev.match(/export const whitepaperHtml = ("(?:[^"\\]|\\.)*");/);
-if (!htmlM) die("could not extract whitepaperHtml from the existing generated file");
-const tocM = prev.match(/export const whitepaperToc = (\[[\s\S]*?\]) as \{[^}]*\}\[\];/);
-if (!tocM) die("could not extract whitepaperToc from the existing generated file");
-
-// Replace every .tar.gz.ots reference in the rendered HTML with the current
-// archive name. The document changed exactly this token, so the substituted
-// HTML equals what a re-render of the new source would produce.
-const otsRe = /[A-Za-z0-9._-]+\.tar\.gz\.ots/g;
-const html = htmlM[1].replace(otsRe, otsName);
-const toc = tocM[1]; // no archive name appears in the TOC
+// --- render the document ----------------------------------------------------
+// Rendered fresh from the source on every run, so a prose edit in docs/ reaches
+// the site instead of leaving a stale HTML body behind the served markdown.
+// render_markdown.mjs is validated byte-for-byte against the previously
+// committed render; see the note at the top of that file.
+const rendered = render(md);
+const html = JSON.stringify(rendered.html);
+const toc = JSON.stringify(rendered.toc);
 
 // --- emit the generated module ----------------------------------------------
 const meta = {

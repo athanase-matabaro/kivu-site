@@ -51,7 +51,9 @@ function citationMeta(): Plugin {
       add("DC.type", "Text");
       add("DC.format", "text/html");
       add("DC.language", "en");
-      add("DC.identifier", seal.doi);
+      // DC.identifier carries the resolvable form, which is what harvesters
+      // dereference; citation_doi carries the bare DOI, per Google Scholar.
+      add("DC.identifier", seal.doi ? `https://doi.org/${seal.doi}` : null);
       add("DC.rights", "Results disclosed; mechanism proprietary, no license granted");
       if (!seal.doi) {
         tags.push("    <!-- DOI reserved, not yet issued. DC.identifier is omitted, and the");

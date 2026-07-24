@@ -94,10 +94,17 @@ export default function Verification() {
                   </Field>
 
                   <Field icon={<BookMarked size={16} aria-hidden />} label="Archive DOI">
-                    {seal.doi ? (
-                      <CopyField value={seal.doi} label="Archive DOI" />
-                    ) : (
-                      <span className="pending-value">DOI reserved, published shortly</span>
+                    {seal.doi && (
+                      <>
+                        <CopyField value={seal.doi} label="Archive DOI" />
+                        <a
+                          className="mono doi-link"
+                          href={`https://doi.org/${seal.doi}`}
+                          rel="noopener noreferrer"
+                        >
+                          DOI: {seal.doi}
+                        </a>
+                      </>
                     )}
                   </Field>
 

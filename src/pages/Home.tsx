@@ -97,10 +97,18 @@ export default function Home() {
             <p className="hero-paper">
               <FileText size={15} aria-hidden />
               <Link to="/whitepaper">Read the white paper</Link>
-              <span className="sep" aria-hidden>·</span>
-              <span className="mono">
-                {seal.doi ? `DOI ${seal.doi}` : "DOI reserved, published shortly"}
-              </span>
+              {seal.doi && (
+                <>
+                  <span className="sep" aria-hidden>·</span>
+                  <a
+                    className="mono"
+                    href={`https://doi.org/${seal.doi}`}
+                    rel="noopener noreferrer"
+                  >
+                    DOI: {seal.doi}
+                  </a>
+                </>
+              )}
             </p>
           </Reveal>
         </div>

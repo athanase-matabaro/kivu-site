@@ -689,6 +689,12 @@ a.stat-card:hover {
   padding: .4rem .6rem; border-radius: 6px; display: inline-block;
 }
 
+/* Resolvable DOI, offered next to the copyable bare value. */
+.doi-link {
+  display: inline-block; margin-top: .5rem;
+  font-size: .84rem; color: var(--accent);
+}
+
 /* Discreet white-paper line under the hero figures: present without competing
    with them. */
 .hero-paper {

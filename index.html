@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="KIVU: quality-targeted, page-aligned KV-cache memory allocation for LLM inference. Research-scale results, counted honestly."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>KIVU · Quality-targeted, page-aligned KV-cache allocation</title>
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Share metadata. The cover image is generated from the site's own type
+         and palette and carries no campaign figure, so it cannot go stale
+         against the data and has nothing for the guard to object to.
+         og:url is deliberately absent: the canonical URL is not known until
+         the public repo and Pages settings exist, and inventing a domain here
+         would be a fabricated value like any other. Add it at launch. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KIVU" />
+    <meta property="og:title" content="KIVU · Quality-targeted, page-aligned KV-cache allocation" />
+    <meta
+      property="og:description"
+      content="Quality-targeted, page-aligned KV-cache memory allocation for LLM inference. Research-scale results from an accounting simulator, counted honestly, limitations included."
+    />
+    <meta property="og:image" content="./og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="KIVU. The KV cache, tamed. Quality-targeted, page-aligned KV-cache allocation for LLM inference." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KIVU · Quality-targeted, page-aligned KV-cache allocation" />
+    <meta
+      name="twitter:description"
+      content="Quality-targeted, page-aligned KV-cache memory allocation for LLM inference. Research-scale results, counted honestly."
+    />
+    <meta name="twitter:image" content="./og-cover.png" />
+
+    <script>
+      // Set theme before first paint to avoid a flash of the wrong theme.
+      (function () {
+        try {
+          var s = localStorage.getItem("kivu-theme");
+          var m = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = s || (m ? "dark" : "light");
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-Dj_Wosuk.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/react-ByxOvJaL.js">
+    <link rel="modulepreload" crossorigin href="./assets/recharts-VMlG1PM5.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-B-ybaUTi.css">
+      <meta name="citation_title" content="Quality-Targeted, Page-Aligned KV-Cache Allocation for LLM Inference" />
+    <meta name="citation_author" content="Athanase Matabaro" />
+    <meta name="citation_publication_date" content="2026" />
+    <meta name="citation_technical_report_institution" content="Independent Researcher" />
+    <meta name="DC.title" content="Quality-Targeted, Page-Aligned KV-Cache Allocation for LLM Inference" />
+    <meta name="DC.creator" content="Athanase Matabaro" />
+    <meta name="DC.date" content="2026" />
+    <meta name="DC.type" content="Text" />
+    <meta name="DC.format" content="text/html" />
+    <meta name="DC.language" content="en" />
+    <meta name="DC.rights" content="Results disclosed; mechanism proprietary, no license granted" />
+    <!-- DOI reserved, not yet issued. No citation_doi or DC.identifier
+         tag is emitted: harvesters would ingest a placeholder as real. -->
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

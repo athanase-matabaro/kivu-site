@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local environment
+.env
+.env.*
+*.log
+.DS_Store
+
+# Tooling and internal working directories, never published
+.claude/
+scripts/
+screenshots/
+
+# Private IP guard: holds the protected-term list (base64) and must not ship.
+# The whitepaper sync/check scripts in tools/ ARE committed — the build needs
+# them in CI — so only this one file is ignored, not the whole tools/ dir.
+tools/check_ip.mjs
+
+# Internal reports, never published
+BUILD_REPORT.md
+AUDIT_REPORT.md
+REMEDIATION_REPORT.md
+RELEASE_REPORT.md
+PUBLISH_CHECK.md
+FINAL_CHECK.md

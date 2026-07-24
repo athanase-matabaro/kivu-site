@@ -15,9 +15,14 @@
     <!-- Share metadata. The cover image is generated from the site's own type
          and palette and carries no campaign figure, so it cannot go stale
          against the data and has nothing for the guard to object to.
-         og:url is deliberately absent: the canonical URL is not known until
-         the public repo and Pages settings exist, and inventing a domain here
-         would be a fabricated value like any other. Add it at launch. -->
+
+         %SITE_URL% is substituted at build time from the single definition in
+         src/site.ts. Social crawlers do not resolve relative URLs and do not
+         run JavaScript, so og:image / twitter:image / og:url must be absolute
+         and must sit in the served HTML — which they do: this file is static
+         and the substitution happens before dist/index.html is written. -->
+    <link rel="canonical" href="%SITE_URL%/" />
+    <meta property="og:url" content="%SITE_URL%/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="KIVU" />
     <meta property="og:title" content="KIVU · Quality-targeted, page-aligned KV-cache allocation" />
@@ -25,7 +30,7 @@
       property="og:description"
       content="Quality-targeted, page-aligned KV-cache memory allocation for LLM inference. Research-scale results from an accounting simulator, counted honestly, limitations included."
     />
-    <meta property="og:image" content="./og-cover.png" />
+    <meta property="og:image" content="%SITE_URL%/og-cover.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="KIVU. The KV cache, tamed. Quality-targeted, page-aligned KV-cache allocation for LLM inference." />
@@ -35,7 +40,15 @@
       name="twitter:description"
       content="Quality-targeted, page-aligned KV-cache memory allocation for LLM inference. Research-scale results, counted honestly."
     />
-    <meta name="twitter:image" content="./og-cover.png" />
+    <meta name="twitter:image" content="%SITE_URL%/og-cover.png" />
+
+    <!-- DOI placeholder, deliberately empty until the Zenodo record is
+         published. Fill it there, not here: the value is read from the white
+         paper in docs/, and the kivu-citation-meta plugin substitutes it into
+         this tag. Leaving content="" emits a blank identifier that some
+         harvesters will ingest — see the note above the plugin in
+         vite.config.ts. Kept empty here as specified. -->
+    <meta name="citation_doi" content="" />
 
     <script>
       // Set theme before first paint to avoid a flash of the wrong theme.

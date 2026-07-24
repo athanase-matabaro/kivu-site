@@ -2,6 +2,20 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { SITE_URL } from "./src/site";
+
+// Substitute %SITE_URL% in index.html from the single definition in
+// src/site.ts. Runs at transform time, so dist/index.html ships absolute URLs
+// as static markup: social crawlers neither resolve relative URLs nor execute
+// JavaScript, and this is what makes the share preview work.
+function siteUrl(): Plugin {
+  return {
+    name: "kivu-site-url",
+    transformIndexHtml(html) {
+      return html.replaceAll("%SITE_URL%", SITE_URL.replace(/\/$/, ""));
+    },
+  };
+}
 
 // Citation metadata is injected here rather than typed into index.html, so it
 // cannot drift from the white paper. Google Scholar reads citation_*, and
@@ -27,7 +41,9 @@ function citationMeta(): Plugin {
       add("citation_author", seal.author);
       add("citation_publication_date", year);
       add("citation_technical_report_institution", "Independent Researcher");
-      add("citation_doi", seal.doi);
+      // citation_doi is NOT added here: index.html already carries the tag as an
+      // empty placeholder. Emitting it again would produce two citation_doi tags
+      // once a DOI exists. It is filled by substitution below instead.
       add("citation_pdf_url", null);
       add("DC.title", seal.title);
       add("DC.creator", seal.author);
@@ -38,10 +54,19 @@ function citationMeta(): Plugin {
       add("DC.identifier", seal.doi);
       add("DC.rights", "Results disclosed; mechanism proprietary, no license granted");
       if (!seal.doi) {
-        tags.push("    <!-- DOI reserved, not yet issued. No citation_doi or DC.identifier");
-        tags.push("         tag is emitted: harvesters would ingest a placeholder as real. -->");
+        tags.push("    <!-- DOI reserved, not yet issued. DC.identifier is omitted, and the");
+        tags.push("         citation_doi tag in index.html stays empty until Zenodo issues one. -->");
       }
-      return html.replace("</head>", tags.join("\n") + "\n  </head>");
+      let out = html.replace("</head>", tags.join("\n") + "\n  </head>");
+      // Fill the empty citation_doi placeholder from index.html once the white
+      // paper carries a DOI. Substitution, never a second tag.
+      if (seal.doi) {
+        out = out.replace(
+          /(<meta\s+name="citation_doi"\s+content=")("\s*\/>)/,
+          `$1${String(seal.doi).replace(/"/g, "&quot;")}$2`,
+        );
+      }
+      return out;
     },
   };
 }
@@ -52,7 +77,7 @@ function citationMeta(): Plugin {
 // opened from any sub-path without configuration.
 export default defineConfig({
   base: process.env.BASE_PATH ?? "./",
-  plugins: [react(), citationMeta()],
+  plugins: [react(), citationMeta(), siteUrl()],
   build: {
     outDir: "dist",
     assetsInlineLimit: 0,
